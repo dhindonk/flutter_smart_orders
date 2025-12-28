@@ -1,0 +1,65 @@
+Table users {
+  id uuid [pk]
+  email varchar
+  created_at timestamp
+}
+
+Table orders {
+  id uuid [pk]
+  user_id uuid [ref: > users.id]
+
+  source_platform varchar // gofood | shopeefood | grabfood | manual
+  platform_order_id varchar [null]
+
+  status varchar // pending | waiting_driver | driver_arrived | completed | cancelled
+
+  order_time timestamp
+
+  customer_name varchar [null]
+
+  subtotal numeric
+  discount numeric
+  discount_type varchar // restaurant_discount | promo_subsidy | voucher | other | none
+  total numeric
+
+  order_note text [null]
+
+  olsera_order_id bigint [null]
+  olsera_sync_status varchar // not_synced | partial | synced | failed
+
+  is_edited boolean
+
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table order_items {
+  id uuid [pk]
+  order_id uuid [ref: > orders.id]
+
+  name varchar
+  quantity int
+  unit_price numeric [null]
+  notes text [null]
+}
+
+Table sync_logs {
+  id uuid [pk]
+  order_id uuid [ref: > orders.id]
+
+  step varchar // create_order | add_items | update_status | payment
+  request_payload jsonb
+  response_payload jsonb
+
+  success boolean
+  error_message text [null]
+
+  created_at timestamp
+}
+
+Table product_cache {
+  id uuid [pk]
+  name varchar
+  price numeric
+  created_at timestamp
+}
